@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlackFire Script Hub</title>
+
+<style>
+:root {
+ --bg:#111318;
+ --panel:#1c2028;
+ --line:#303541;
+ --text:#f4f5fa;
+ --muted:#a6adbb;
+ --purple:#858aff;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#191c23;border-bottom:1px solid var(--line);
+ padding:17px 5%;display:flex;align-items:center;
+ justify-content:space-between;position:sticky;top:0;z-index:5;
+}
+.brand{font-size:27px;font-weight:900;letter-spacing:2px}
+.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:2px}
+.menu{
+ background:transparent;color:white;border:1px solid var(--line);
+ border-radius:13px;padding:10px 16px;font-size:25px;cursor:pointer;
+}
+main{max-width:1050px;margin:auto;padding:25px 18px}
+.intro{font-size:19px;color:var(--muted);line-height:1.7}
+
+/* ANIMATED KEY STATUS LEGEND */
+.status-legend{
+ display:flex;
+ gap:12px;
+ flex-wrap:wrap;
+ margin:18px 0 12px;
+}
+.status-item{
+ flex:1;
+ min-width:140px;
+ padding:15px;
+ border-radius:13px;
+ text-align:center;
+ font-weight:bold;
+ animation:statusPulse 2s infinite;
+}
+.status-item.keyless{
+ color:#42ff91;
+ background:rgba(0,255,100,.09);
+ border:1px solid #19d86a;
+ box-shadow:0 0 12px rgba(0,255,100,.15);
+}
+.status-item.keysystem{
+ color:#ff5252;
+ background:rgba(255,0,0,.09);
+ border:1px solid #ed3838;
+ box-shadow:0 0 12px rgba(255,0,0,.15);
+}
+.status-dot{
+ display:inline-block;
+ width:9px;
+ height:9px;
+ border-radius:50%;
+ margin-right:7px;
+}
+.keyless .status-dot{
+ background:#20ff79;
+ box-shadow:0 0 10px #20ff79;
+}
+.keysystem .status-dot{
+ background:#ff3333;
+ box-shadow:0 0 10px #ff3333;
+}
+@keyframes statusPulse{
+ 0%,100%{transform:scale(1);opacity:1}
+ 50%{transform:scale(1.025);opacity:.75}
+}
+
+.search{
+ width:100%;padding:17px;background:var(--panel);
+ border:1px solid var(--line);border-radius:14px;
+ color:white;font-size:17px;margin:15px 0;
+}
+.drawer{
+ display:none;position:fixed;right:15px;top:85px;
+ width:260px;background:#222630;border:1px solid var(--line);
+ border-radius:15px;padding:12px;z-index:10;
+}
+.drawer.open{display:block}
+.drawer button,.drawer select{
+ display:block;width:100%;padding:14px;margin:4px 0;
+ border:0;border-radius:9px;background:transparent;
+ color:white;text-align:left;font-size:16px;cursor:pointer;
+}
+.drawer button:hover{background:#343a48}
+.drawer select{background:#171a20;border:1px solid var(--line)}
+.section-title{font-size:21px;margin:25px 0 12px}
+.categories{
+ display:flex;gap:9px;overflow-x:auto;padding-bottom:10px;
+}
+.category{
+ white-space:nowrap;padding:11px 17px;border-radius:12px;
+ background:var(--panel);border:1px solid var(--line);
+ color:white;cursor:pointer;
+}
+.category.active{background:var(--purple);color:#111}
+.card{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:20px;padding:21px;margin:17px 0;
+}
+.cardtop{display:flex;justify-content:space-between;gap:12px}
+.card h2{font-size:23px;margin:0 0 5px}
+.date{color:var(--muted);font-size:14px}
+.get,.primary{
+ background:var(--purple);color:#111;border:0;
+ padding:13px 20px;border-radius:13px;
+ font-size:16px;font-weight:bold;cursor:pointer;
+}
+.description{
+ font-size:18px;line-height:1.8;color:#d0d4df;
+ margin:18px 0;
+}
+.game-label{font-size:13px;color:var(--purple);font-weight:bold}
+.cover{
+ height:165px;border-radius:14px;
+ background:linear-gradient(130deg,#29334b,#171c29,#45466f);
+ display:flex;align-items:center;justify-content:center;
+ font-size:28px;font-weight:bold;letter-spacing:2px;
+ text-align:center;
+}
+
+/* SCRIPT STATUS */
+.script-status{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ padding:8px 13px;
+ margin:10px 0;
+ border-radius:9px;
+ font-size:13px;
+ font-weight:bold;
+ animation:statusPulse 2s infinite;
+}
+.script-status.keyless{
+ color:#42ff91;
+ background:rgba(0,255,100,.09);
+ border:1px solid #19d86a;
+}
+.script-status.keysystem{
+ color:#ff5252;
+ background:rgba(255,0,0,.09);
+ border:1px solid #ed3838;
+}
+.copyarea{
+ display:none;background:#14171d;border-radius:13px;
+ padding:15px;margin-top:15px;
+}
+.copyarea.show{display:block}
+textarea{
+ width:100%;min-height:100px;background:#101217;
+ color:white;border:1px solid var(--line);
+ border-radius:10px;padding:12px;
+}
+.copy{background:#a4a7ff;border:0;padding:13px;
+ border-radius:10px;font-weight:bold;cursor:pointer;margin-top:8px}
+.panel{
+ display:none;background:var(--panel);border:1px solid var(--line);
+ border-radius:18px;padding:22px;margin:20px 0;
+}
+.panel.show{display:block}
+.field{margin:15px 0}
+.field label{display:block;color:var(--muted);margin-bottom:7px}
+.field input,.field textarea,.field select{
+ width:100%;padding:13px;background:#11141a;
+ border:1px solid var(--line);border-radius:10px;
+ color:white;font-size:16px;
+}
+.field textarea{min-height:120px}
+.admin-item{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;border-top:1px solid var(--line);padding:15px 0;
+ flex-wrap:wrap;
+}
+.secondary,.danger{
+ padding:10px 14px;border:1px solid var(--line);
+ border-radius:9px;background:#303642;color:white;cursor:pointer;
+}
+.danger{background:#652b36}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{font-size:13px;color:var(--muted)}
+.hidden{display:none!important}
+
+@media(max-width:550px){
+ header{padding:15px}
+ .brand{font-size:23px}
+ main{padding:20px 14px}
+ .card{padding:17px}
+ .card h2{font-size:19px}
+ .get{padding:11px;font-size:14px}
+ .cover{height:140px}
+}
+
+/* BLACKFIRE ANIMATED BACKGROUND */
+body {
+    background: #080a10;
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
+}
+
+/* Moving neon glow */
+body::before {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 20% 30%, rgba(0,255,120,.22), transparent 35%),
+        radial-gradient(ellipse at 80% 70%, rgba(255,0,60,.20), transparent 35%),
+        radial-gradient(ellipse at 50% 50%, rgba(80,0,255,.16), transparent 45%);
+    background-size: 200% 200%;
+    animation: blackfireGlow 14s ease-in-out infinite alternate;
+}
+
+/* Floating neon particles */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .25;
+    background-image:
+        radial-gradient(circle, #00ff88 1px, transparent 2px),
+        radial-gradient(circle, #ff1744 1px, transparent 2px);
+    background-size: 90px 90px, 130px 130px;
+    animation: blackfireParticles 25s linear infinite;
+}
+
+@keyframes blackfireGlow {
+    0% {
+        background-position: 0% 0%;
+        transform: rotate(0deg) scale(1);
+    }
+    50% {
+        background-position: 100% 50%;
+        transform: rotate(5deg) scale(1.08);
+    }
+    100% {
+        background-position: 0% 100%;
+        transform: rotate(-5deg) scale(1);
+    }
+}
+
+@keyframes blackfireParticles {
+    from {
+        background-position: 0 0, 0 0;
+    }
+    to {
+        background-position: 300px 500px, -250px 400px;
+    }
+}
+
+/* Transparent panels so the animation shows through */
+header,
+.drawer,
+.panel,
+.card {
+    background-color: rgba(25, 28, 38, .82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Neon hover effect */
+.card {
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0, 255, 130, .15);
+}
+
+.panel {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .15);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">
+  <span id="siteName">BlackFire</span>
+  <small id="siteSubtitle">SCRIPT HUB</small>
+ </div>
+ <button class="menu" id="menuBtn">☰</button>
+</header>
+
+<nav class="drawer" id="drawer">
+ <button onclick="showHome()">⌂ Home</button>
+ <button onclick="showAdmin()">♙ Admin Login</button>
+ <p style="color:#aaa;padding-left:12px">Language</p>
+ <select id="language">
+  <option value="en">English</option>
+  <option value="fil">Filipino</option>
+ </select>
+</nav>
+
+<main>
+
+<section id="homeView">
+
+ <p class="intro" id="intro">
+  Find your favorite game scripts here. Choose a game and explore our scripts!
+ </p>
+
+ <!-- KEY STATUS LEGEND -->
+ <div class="status-legend">
+  <div class="status-item keyless">
+   <span class="status-dot"></span>
+   Green Color - Keyless
+  </div>
+
+  <div class="status-item keysystem">
+   <span class="status-dot"></span>
+   Red Color - Key System
+  </div>
+ </div>
+
+ <input class="search" id="search" placeholder="Search scripts...">
+
+ <h3 class="section-title">GAME SECTIONS</h3>
+ <div class="categories" id="categories"></div>
+
+ <h3 class="section-title" id="sectionHeading">All Scripts</h3>
+ <div id="scriptList"></div>
+
+</section>
+
+<section class="panel" id="loginPanel">
+ <h2>Admin Login</h2>
+
+ <form id="loginForm">
+  <div class="field">
+   <label>Password</label>
+   <input type="password" id="password" required>
+  </div>
+
+  <button class="primary">Login</button>
+  <p id="loginMessage" class="notice"></p>
+ </form>
+</section>
+
+<section class="panel" id="adminPanel">
+
+ <div class="cardtop">
+  <h2>Admin Dashboard</h2>
+  <button class="secondary" onclick="logout()">Logout</button>
+ </div>
+
+ <h3>Website Settings</h3>
+
+ <div class="field">
+  <label>Website Name</label>
+  <input id="newSiteName" placeholder="BlackFire">
+ </div>
+
+ <div class="field">
+  <label>Website Subtitle</label>
+  <input id="newSubtitle" placeholder="SCRIPT HUB">
+ </div>
+
+ <button class="secondary" onclick="saveBrand()">Save Website Name</button>
+
+ <hr style="border-color:#303541;margin:25px 0">
+
+ <h3>Add Game Section</h3>
+
+ <form id="sectionForm">
+  <div class="field">
+   <label>Game / Section Name</label>
+   <input id="sectionName" placeholder="Example: Fisch" required>
+  </div>
+
+  <button class="primary">Add Section</button>
+ </form>
+
+ <h3>Manage Game Sections</h3>
+ <div id="manageSections"></div>
+
+ <hr style="border-color:#303541;margin:25px 0">
+
+ <h3>Add Script</h3>
+
+ <form id="scriptForm">
+
+  <div class="field">
+   <label>Script Name</label>
+   <input id="scriptName" placeholder="VOID HUB" required>
+  </div>
+
+  <div class="field">
+   <label>Select Game Section</label>
+   <select id="scriptSection" required></select>
+  </div>
+
+  <div class="field">
+   <label>Script Description</label>
+   <textarea id="scriptDescription"
+    placeholder="Write a description about your script..." required></textarea>
+  </div>
+
+  <div class="field">
+   <label>Platform</label>
+   <input id="platform" placeholder="Mobile / PC">
+  </div>
+
+  <div class="field">
+   <label>Script Status</label>
+   <select id="scriptStatus" required>
+    <option value="keyless">🟢 Green - Keyless</option>
+    <option value="keysystem">🔴 Red - Key System</option>
+   </select>
+  </div>
+
+  <div class="field">
+   <label>Script Code</label>
+   <textarea id="scriptCode" placeholder="Paste your script here..." required></textarea>
+  </div>
+
+  <label style="display:block;margin:15px 0">
+   <input type="checkbox" id="publish" checked>
+   Publish this script
+  </label>
+
+  <button class="primary">Save Script</button>
+ </form>
+
+ <hr style="border-color:#303541;margin:25px 0">
+
+ <h3>Manage Scripts</h3>
+ <div id="manageScripts"></div>
+
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Supabase public project settings. The publishable key is designed for browser use.
+const SUPABASE_URL = "https://yjaeyacdetbhvtlvunhb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ljzUlx-6UyOnKz0DEW5wPw_GXG66bPY";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const defaultSections = [
+  {id:"blox",name:"Blox Fruits"},
+  {id:"fisch",name:"Fisch"},
+  {id:"garden",name:"Grow a Garden"}
+];
+let sections = defaultSections;
+let scripts = [];
+let activeSection = "all";
+let isAdmin = false;
+let editingScriptId = null;
+const $ = id => document.getElementById(id);
+async function loadData() {
+  const { data: row, error } = await db.from("site_content")
+    .select("data").eq("id", 1).maybeSingle();
+  if (error) throw error;
+  const data = row?.data || {};
+  sections = Array.isArray(data.sections) ? data.sections : defaultSections;
+  scripts = Array.isArray(data.scripts) ? data.scripts : [];
+  if (data.siteName) $("siteName").textContent = data.siteName;
+  if (data.subtitle !== undefined) $("siteSubtitle").textContent = data.subtitle;
+  render();
+}
+
+async function save() {
+  const payload = {
+    sections, scripts,
+    siteName: $("siteName").textContent,
+    subtitle: $("siteSubtitle").textContent
+  };
+  const { error } = await db.from("site_content")
+    .upsert({ id: 1, data: payload }, { onConflict: "id" });
+  if (error) throw error;
+}
+
+function getStatus(s) {
+  if (s.accessType) return s.accessType;
+  return String(s.key || "").toLowerCase().includes("keyless") ? "keyless" : "keysystem";
+}
+function statusHTML(status) {
+  return status === "keyless"
+    ? `<div class="script-status keyless"><span class="status-dot"></span> KEYLESS</div>`
+    : `<div class="script-status keysystem"><span class="status-dot"></span> KEY SYSTEM</div>`;
+}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+}
+function showHome() {
+  $("homeView").classList.remove("hidden");
+  $("loginPanel").classList.remove("show");
+  $("adminPanel").classList.remove("show");
+  $("drawer").classList.remove("open");
+  render();
+}
+function showAdmin() {
+  $("drawer").classList.remove("open");
+  if (isAdmin) {
+    $("homeView").classList.add("hidden");
+    $("loginPanel").classList.remove("show");
+    $("adminPanel").classList.add("show");
+    renderAdmin();
+  } else {
+    $("homeView").classList.add("hidden");
+    $("adminPanel").classList.remove("show");
+    $("loginPanel").classList.add("show");
+  }
+}
+async function logout() {
+  await db.auth.signOut();
+  isAdmin = false;
+  showHome();
+}
+$("menuBtn").onclick = () => $("drawer").classList.toggle("open");
+
+function render() {
+  const q = $("search").value.toLowerCase();
+  $("categories").innerHTML = `<button class="category ${activeSection==="all"?"active":""}" data-section="all">All Games</button>` +
+    sections.map(s=>`<button class="category ${activeSection===s.id?"active":""}" data-section="${escapeHTML(s.id)}">${escapeHTML(s.name)}</button>`).join("");
+  $("categories").querySelectorAll("[data-section]").forEach(b=>b.onclick=()=>{activeSection=b.dataset.section;render();});
+  const selected = sections.find(s=>s.id===activeSection);
+  $("sectionHeading").textContent = selected ? selected.name : "All Scripts";
+  const visible = scripts.filter(s=>s.published && (activeSection==="all" || s.section===activeSection) &&
+    (s.name+" "+s.description+" "+s.platform+" "+getStatus(s)).toLowerCase().includes(q));
+  $("scriptList").innerHTML = visible.length ? visible.map(s=>`
+    <article class="card"><div class="cardtop"><div><h2>${escapeHTML(s.name)}</h2><div class="date">${escapeHTML(s.date)}</div></div>
+    <button class="get" data-get="${s.id}">Get Script</button></div>
+    <p class="game-label">${escapeHTML(sections.find(x=>x.id===s.section)?.name || "Game")}</p>
+    ${statusHTML(getStatus(s))}<p class="description">${escapeHTML(s.description)}</p>
+    <p class="notice">${escapeHTML(s.platform)}</p><div class="cover">${escapeHTML(s.name)}</div>
+    <div class="copyarea" id="copyarea-${s.id}"><p>Your script is ready!</p>
+    <textarea readonly id="code-${s.id}">${escapeHTML(s.code)}</textarea><button class="copy" data-copy="${s.id}">Copy Script</button></div></article>`).join("")
+    : `<p class="intro">No published scripts found in this section.</p>`;
+  $("scriptList").querySelectorAll("[data-get]").forEach(b=>b.onclick=()=>$("copyarea-"+b.dataset.get).classList.add("show"));
+  $("scriptList").querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+    const area=$("code-"+b.dataset.copy);
+    try { await navigator.clipboard.writeText(area.value); }
+    catch(e) { area.select(); document.execCommand("copy"); }
+    b.textContent="Copied!";
+  });
+}
+
+function renderAdmin() {
+  $("scriptSection").innerHTML = sections.map(s=>`<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)}</option>`).join("");
+  $("manageSections").innerHTML = sections.map(s=>`<div class="admin-item"><strong>${escapeHTML(s.name)}</strong><div class="actions">
+    <button class="secondary" data-rename-section="${escapeHTML(s.id)}">Rename</button><button class="danger" data-delete-section="${escapeHTML(s.id)}">Delete</button></div></div>`).join("");
+  $("manageScripts").innerHTML = scripts.map(s=>`<div class="admin-item"><div><strong>${escapeHTML(s.name)}</strong>
+    <div class="notice">${escapeHTML(sections.find(x=>x.id===s.section)?.name || "Unknown section")} • ${s.published?"Published":"Unpublished"}</div>${statusHTML(getStatus(s))}</div>
+    <div class="actions"><button class="secondary" data-edit-script="${s.id}">Edit</button>
+    <button class="secondary" data-toggle="${s.id}">${s.published?"Unpublish":"Publish"}</button>
+    <button class="secondary" data-rename-script="${s.id}">Rename</button><button class="danger" data-delete-script="${s.id}">Delete</button></div></div>`).join("") || "<p class='notice'>No scripts added yet.</p>";
+
+  $("manageSections").querySelectorAll("[data-rename-section]").forEach(b=>b.onclick=async()=>{
+    const section=sections.find(s=>s.id===b.dataset.renameSection), name=prompt("New section name:",section.name);
+    if(name?.trim()){section.name=name.trim();await persistAndRender();}
+  });
+  $("manageSections").querySelectorAll("[data-delete-section]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.deleteSection;
+    if(scripts.some(s=>s.section===id)){alert("Move or delete scripts in this section first.");return;}
+    if(confirm("Delete this game section?")){sections=sections.filter(s=>s.id!==id);if(activeSection===id)activeSection="all";await persistAndRender();}
+  });
+  $("manageScripts").querySelectorAll("[data-delete-script]").forEach(b=>b.onclick=async()=>{
+    if(confirm("Delete this script?")){scripts=scripts.filter(s=>s.id!==Number(b.dataset.deleteScript));await persistAndRender();}
+  });
+  $("manageScripts").querySelectorAll("[data-rename-script]").forEach(b=>b.onclick=async()=>{
+    const s=scripts.find(x=>x.id===Number(b.dataset.renameScript)), name=prompt("New script name:",s.name);
+    if(name?.trim()){s.name=name.trim();await persistAndRender();}
+  });
+  $("manageScripts").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{
+    const s=scripts.find(x=>x.id===Number(b.dataset.toggle));s.published=!s.published;await persistAndRender();
+  });
+  $("manageScripts").querySelectorAll("[data-edit-script]").forEach(b=>b.onclick=()=>{
+    const s=scripts.find(x=>x.id===Number(b.dataset.editScript)); if(!s)return;
+    editingScriptId=s.id;
+    $("scriptName").value=s.name;$("scriptSection").value=s.section;
+    $("scriptDescription").value=s.description;$("platform").value=s.platform;
+    $("scriptStatus").value=getStatus(s);$("scriptCode").value=s.code;
+    $("publish").checked=!!s.published;
+    $("scriptForm").scrollIntoView({behavior:"smooth",block:"start"});
+    $("scriptSubmit").textContent="Update Script";$("cancelEdit").classList.remove("hidden");
+  });
+}
+async function persistAndRender() {
+  try { await save(); renderAdmin(); render(); }
+  catch(e) { alert("Could not save changes: "+e.message); }
+}
+
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();
+  const email=$("adminEmail").value.trim();
+  const password=$("password").value;
+  try {
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    isAdmin=true;
+    $("password").value="";$("loginMessage").textContent="";
+    showAdmin();
+  } catch(error) {
+    $("loginMessage").textContent=error.message || "Admin login failed.";
+  }
+};
+$("sectionForm").onsubmit=async e=>{
+  e.preventDefault();const name=$("sectionName").value.trim();if(!name)return;
+  sections.push({id:"section-"+Date.now(),name});e.target.reset();await persistAndRender();
+};
+$("scriptForm").onsubmit=async e=>{
+  e.preventDefault();
+  const item={name:$("scriptName").value.trim(),section:$("scriptSection").value,
+    description:$("scriptDescription").value.trim(),platform:$("platform").value.trim(),
+    accessType:$("scriptStatus").value,code:$("scriptCode").value,published:$("publish").checked};
+  if(editingScriptId!==null){const old=scripts.find(s=>s.id===editingScriptId);Object.assign(old,item);}
+  else scripts.unshift({...item,id:Date.now(),date:new Date().toLocaleDateString()});
+  try { await save();e.target.reset();editingScriptId=null;$("publish").checked=true;$("scriptStatus").value="keyless";
+    $("scriptSubmit").textContent="Save Script";$("cancelEdit").classList.add("hidden");renderAdmin();render();alert("Changes saved online for all visitors!");
+  } catch(error) { alert("Save failed: "+error.message); }
+};
+$("cancelEdit").onclick=()=>{editingScriptId=null;$("scriptForm").reset();$("scriptSubmit").textContent="Save Script";$("cancelEdit").classList.add("hidden");};
+async function saveBrand(){
+  const name=$("newSiteName").value.trim(),subtitle=$("newSubtitle").value.trim();
+  if(name)$("siteName").textContent=name;$("siteSubtitle").textContent=subtitle;
+  try {await save();alert("Website settings updated online for everyone!");}
+  catch(e){alert("Could not save settings: "+e.message);}
+}
+$("language").onchange=e=>{const filipino=e.target.value==="fil";$("intro").textContent=filipino?"Hanapin ang iyong paboritong game scripts dito. Pumili ng laro!":"Find your favorite game scripts here. Choose a game and explore our scripts!";$("search").placeholder=filipino?"Maghanap ng script...":"Search scripts...";};
+$("search").oninput=render;
+
+// Add edit controls without changing the original page design.
+const submitButton=$("scriptForm").querySelector("button.primary");
+submitButton.id="scriptSubmit";
+const cancelButton=document.createElement("button");cancelButton.type="button";cancelButton.id="cancelEdit";cancelButton.className="secondary hidden";cancelButton.textContent="Cancel Edit";cancelButton.style.marginLeft="8px";submitButton.insertAdjacentElement("afterend",cancelButton);
+
+(async()=>{
+  try { await loadData(); }
+  catch(error) {
+    $("scriptList").innerHTML=`<p class="intro">Website data could not load. Check the Supabase table and its public read policy.</p>`;
+    console.error(error);
+  }
+  const { data: { session } } = await db.auth.getSession();
+  if (session) { isAdmin=true; showAdmin(); }
+  else showHome();
+})();
+</script>
+
+</body>
+</html>
